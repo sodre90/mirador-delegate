@@ -39,21 +39,22 @@ async function sendAndWait(page: Page, text: string) {
 test("the delegate tool hands a task to a conversation on another profile, whose reply comes back as the caller's next message, and its refusals say why", async ({ page }) => {
   await helpers().signIn(page, host);
   await helpers().addWorkspace(page, host.projectDir);
-  const profiles = await helpers().createProfile(page, delegatorName, DELEGATOR_TAKES_MESSAGES_MID_TURN, "", "opencode");
+  const profiles = await helpers().createProfile(page, delegatorName, DELEGATOR_TAKES_MESSAGES_MID_TURN, "", "Antigravity");
   await profiles.getByRole("button", { name: "Close" }).click();
   const other = await helpers().createProfile(page, workerName, WORKER_OFFERS_MODELS, "", "opencode");
   await other.getByRole("button", { name: "Close" }).click();
-  await page.getByLabel("Agent", { exact: true }).selectOption({ label: `${delegatorName} · opencode` });
+  await page.getByLabel("Agent", { exact: true }).selectOption({ label: `${delegatorName} · Antigravity` });
   const conversationId = await startConversationWithoutModel(page);
   await sendAndWait(page, "Start");
 
-  const delegate = (conversation: string, profile: string) => helpers().callCanvasTool(host, conversation, "delegate", { profile, task });
+  const delegate = (conversation: string, profile: string) =>
+    helpers().callCanvasTool(host, conversation, "use_tool", { tool: "delegate", input: { profile, task } });
   let delegatedId = "";
 
   await test.step("the tool returns at once and the new conversation shows folded under the caller in the sidebar", async () => {
     const started = await delegate(conversationId, workerName);
-    expect(started).toMatch(/^Started conversation [0-9a-f-]+ on worker\./);
-    delegatedId = started.match(/^Started conversation ([0-9a-f-]+) on/)![1]!;
+    expect(started).toMatch(/^Started conversation [0-9a-f-]+ on worker\./m);
+    delegatedId = started.match(/^Started conversation ([0-9a-f-]+) on/m)![1]!;
     await expect(page.locator(`.sidebar li[data-reorder-id="${conversationId}"]`).getByRole("button", { name: "1 delegated" })).toBeVisible();
   });
 
@@ -92,7 +93,7 @@ test("the delegate tool hands a task to a conversation on another profile, whose
   });
 
   await test.step("with Delegate to set on the caller's profile, delegate needs no profile, and without it says where to set one", async () => {
-    const unset = await helpers().callCanvasTool(host, conversationId, "delegate", { task });
+    const unset = await helpers().callCanvasTool(host, conversationId, "use_tool", { tool: "delegate", input: { task } });
     expect(unset).toContain("has none set in Delegate to");
 
     const dialog = await helpers().openProfiles(page);
@@ -104,11 +105,12 @@ test("the delegate tool hands a task to a conversation on another profile, whose
     await expect(dialog.locator(".saved")).toHaveText("Saved");
     await dialog.getByRole("button", { name: "Close" }).click();
 
-    expect(await helpers().callCanvasTool(host, conversationId, "delegate", { task })).toMatch(/^Started conversation [0-9a-f-]+ on worker\./);
+    expect(await helpers().callCanvasTool(host, conversationId, "use_tool", { tool: "delegate", input: { task } })).toMatch(/^Started conversation [0-9a-f-]+ on worker\./);
   });
 
   await test.step("with Delegate model set too, the task runs on that model of the profile, and on one the agent names instead", async () => {
-    const delegateChoices = (input: { model?: string }) => helpers().callCanvasTool(host, conversationId, "delegate", { ...input, task: "CHOICES" });
+    const delegateChoices = (input: { model?: string }) =>
+      helpers().callCanvasTool(host, conversationId, "use_tool", { tool: "delegate", input: { ...input, task: "CHOICES" } });
     await delegateChoices({});
     await expect.poll(agentSaw, "until a model is set, the profile's agent keeps its own").toContain("On model default, ");
 

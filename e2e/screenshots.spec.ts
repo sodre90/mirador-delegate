@@ -78,13 +78,13 @@ test("screenshots of delegate at work", async ({ page }) => {
   await helpers().openProfileTab(dialog, "Plugins");
   await helpers().openPluginRow(dialog, "Delegate");
   await dialog.getByLabel("Profile Delegate to").selectOption({ label: workerName });
-  const settingRow = dialog.locator("label[data-hint]", { hasText: "Delegate to" });
+  const settingRow = dialog.locator(".plugin-field", { hasText: "Delegate to" });
   await takeScreenshot(page, "delegate-to-setting", await clipAround(settingRow, settingRow, 10, 12));
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog.locator(".saved")).toHaveText("Saved");
   await dialog.getByRole("button", { name: "Close" }).click();
 
-  await helpers().callCanvasTool(host, conversationId, "delegate", { task });
+  await helpers().callCanvasTool(host, conversationId, "use_tool", { tool: "delegate", input: { task } });
   const fromDelegate = page.locator(".timeline-entry:visible", { has: page.locator(".author", { hasText: "From Delegate" }) });
   await expect(fromDelegate).toContainText("Three tests fail");
   await expect(page.locator(".chat-header:visible .badge")).toHaveText("idle", { timeout: 60_000 });

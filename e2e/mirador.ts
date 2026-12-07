@@ -21,11 +21,13 @@ export const helpers = () => {
  * own, taking prompts, writing each to `promptsFile`, and ending its turns at once.
  */
 export async function startHostWithThisPlugin(): Promise<{ host: TestHost; promptsFile: string }> {
-  const { TestHost, writeBunProgram } = (await import(join(miradorDir, "e2e", "test-host.ts"))) as TestHostModule;
+  const { bunProgramPath, TestHost, writeBunProgram } = (await import(join(miradorDir, "e2e", "test-host.ts"))) as TestHostModule;
   loadedHelpers = (await import(join(miradorDir, "e2e", "helpers.ts"))) as Helpers;
-  const host = new TestHost({ fakePrograms: true });
+  const host = new TestHost({ fakePrograms: true, environment: () => ({ AGY_PATH: bunProgramPath(host.fakeProgramsDir, "agy") }) });
   const promptsFile = join(host.root, "prompts");
   writeBunProgram(host.fakeProgramsDir, "opencode", join(miradorDir, "e2e", "fake-acp-agent.ts"), { FAKE_ACP_PROMPTS: promptsFile });
+  // Antigravity (agy) lets the delegator steer replies into a running turn; Mirador refuses steering for opencode (50ac6a44).
+  writeBunProgram(host.fakeProgramsDir, "agy", join(miradorDir, "e2e", "fake-acp-agent.ts"), { FAKE_ACP_PROMPTS: promptsFile });
   writeFileSync(promptsFile, "");
   mkdirSync(join(host.dataDir, "plugins"), { recursive: true });
   symlinkSync(pluginDir, join(host.dataDir, "plugins", "delegate"));
