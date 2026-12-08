@@ -90,9 +90,9 @@ test("delegate supports ad-hoc tasks and configured Scout, Advisor, and Reviewer
     await helpers().openProfileTab(dialog, "Plugins");
     const row = await helpers().openPluginRow(dialog, "Delegate");
 
-    const scout = row.locator('fieldset[data-group="scout"]');
-    const advisor = row.locator('fieldset[data-group="advisor"]');
-    const reviewer = row.locator('fieldset[data-group="reviewer"]');
+    const scout = row.locator('[data-group="scout"]');
+    const advisor = row.locator('[data-group="advisor"]');
+    const reviewer = row.locator('[data-group="reviewer"]');
 
     await expect(scout.getByLabel("Profile Scout · Model")).toHaveCount(0);
     await scout.getByLabel("Profile Scout · Profile").selectOption({ label: workerName });

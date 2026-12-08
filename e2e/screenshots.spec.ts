@@ -78,7 +78,7 @@ test("screenshots of delegate at work", async ({ page }) => {
   await helpers().openProfileTab(dialog, "Plugins");
   const row = await helpers().openPluginRow(dialog, "Delegate");
   await row.getByLabel("Profile Scout · Profile").selectOption({ label: workerName });
-  const settingRow = row.locator('fieldset[data-group="scout"]');
+  const settingRow = row.locator('[data-group="scout"]');
   await takeScreenshot(page, "delegate-to-setting", await clipAround(settingRow, settingRow, 10, 12));
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog.locator(".saved")).toHaveText("Saved");

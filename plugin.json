@@ -5,27 +5,27 @@
   "version": "0.5.0",
   "api": 31,
   "tellsCaller": true,
-  "tagline": "Delegate scouting, advice, and code review to specialized profiles and models.",
-  "description": "Hand self-contained tasks to conversations on specialized profiles and models: a cheap Scout for broad exploration and summaries, an Advisor for deep second opinions when stuck or weighing trade-offs, and a Reviewer for fresh-eyes code review before finishing — plus ad-hoc delegation to any profile on request.",
+  "tagline": "Delegate scouting, advice and code review to specialized profiles and models.",
+  "description": "Hand tasks to specialized profiles and models: a fast Scout for reading and search, an Advisor for second opinions on hard bugs and design choices, and a Reviewer for fresh-eyes diff reviews — plus ad-hoc delegation to any profile.",
   "canvas": { "host": "host.ts", "view": "view.js" },
   "profileSettingGroups": [
     {
       "id": "scout",
       "label": "Scout",
       "layout": "inline",
-      "hint": "Cheap, fast model for broad reading, codebase search, log triage, and summaries. Runs proactively without asking."
+      "hint": "Fast model for reading, search and summaries."
     },
     {
       "id": "advisor",
       "label": "Advisor",
       "layout": "inline",
-      "hint": "Strong reasoning or cross-family model for tough bugs, second opinions, and design trade-offs."
+      "hint": "Second opinion on hard bugs and design choices."
     },
     {
       "id": "reviewer",
       "label": "Reviewer",
       "layout": "inline",
-      "hint": "Fresh-eyes model to review diffs, edge cases, and plans before finishing substantial changes."
+      "hint": "Fresh review of diffs and plans before finishing."
     }
   ],
   "profileSettings": [
