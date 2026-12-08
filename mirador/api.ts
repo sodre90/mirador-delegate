@@ -1,6 +1,6 @@
 /**
- * Mirador's canvas plugin API, version 9, as this plugin uses it. Mirador doesn't publish these types yet, so this is a
- * copy of its shared/canvas-plugins.ts.
+ * Mirador's canvas plugin API, version 31, as this plugin uses it. Mirador doesn't publish these types yet, so this is a
+ * subset of its shared/canvas-plugins.ts.
  */
 
 /**
@@ -93,11 +93,17 @@ export interface CanvasToolContext<Data = unknown> extends CanvasPluginContext<D
   startConversation(start: {
     profile: string;
     prompt: string;
+    /** The conversation's title, its first line cut to 60 characters. */
+    title?: string;
     /**
      * A model, by id or name, matched to the agent's models as Mirador matches them, e.g. "opus", over the profile's
      * own. One the agent doesn't offer leaves the agent's own and shows the user why in that conversation.
      */
     model?: string;
+    /** An effort the conversation's model offers, e.g. "high"; skipped on a model that has no effort. */
+    effort?: string;
+    /** "own": run in a git worktree of its own rather than sharing this conversation's working directory. */
+    worktree?: "own" | { from: string };
   }): Promise<StartedConversation>;
 }
 
@@ -105,12 +111,21 @@ export interface StartedConversation {
   id: string;
   /** The profile's name as Mirador has it. */
   profile: string;
+  /** The git worktree it works in, when started with worktree. */
+  worktree?: { folder: string; branch: string };
+}
+
+/** The model and effort a delegated conversation actually ran on. */
+export interface RanOn {
+  model: { id: string; name: string };
+  effort: string | null;
 }
 
 /** The agent's last message in the turn, null when it said nothing in words; `ended` says how the turn ended. */
 export interface ConversationReply {
   text: string | null;
   ended: "finished" | "stopped" | "failed";
+  ranOn?: RanOn;
 }
 
 /** A tool the agent calls on the canvas server, next to show, ask and the rest. */

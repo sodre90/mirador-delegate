@@ -2,24 +2,41 @@
   "name": "delegate",
   "title": "Delegate",
   "icon": "icon.svg",
-  "version": "0.4.4",
-  "api": 9,
+  "version": "0.5.0",
+  "api": 31,
   "tellsCaller": true,
+  "tagline": "Delegate scouting, advice, and code review to specialized profiles and models.",
+  "description": "Hand self-contained tasks to conversations on specialized profiles and models: a cheap Scout for broad exploration and summaries, an Advisor for deep second opinions when stuck or weighing trade-offs, and a Reviewer for fresh-eyes code review before finishing — plus ad-hoc delegation to any profile on request.",
   "canvas": { "host": "host.ts", "view": "view.js" },
-  "profileSettings": [
+  "profileSettingGroups": [
     {
-      "id": "delegate-to",
-      "label": "Delegate to",
-      "hint": "The profile this profile's conversations hand easy tasks to, without asking first. None: they delegate only when you ask.",
-      "choices": "profiles",
-      "default": ""
+      "id": "scout",
+      "label": "Scout",
+      "layout": "inline",
+      "hint": "Cheap, fast model for broad reading, codebase search, log triage, and summaries. Runs proactively without asking."
     },
     {
-      "id": "delegate-model",
-      "label": "Delegate model",
-      "hint": "The model of that profile its delegated tasks run on. Agent's default: the one that profile's agent starts on.",
-      "choices": { "modelsOf": "delegate-to" },
-      "default": ""
+      "id": "advisor",
+      "label": "Advisor",
+      "layout": "inline",
+      "hint": "Strong reasoning or cross-family model for tough bugs, second opinions, and design trade-offs."
+    },
+    {
+      "id": "reviewer",
+      "label": "Reviewer",
+      "layout": "inline",
+      "hint": "Fresh-eyes model to review diffs, edge cases, and plans before finishing substantial changes."
     }
+  ],
+  "profileSettings": [
+    { "id": "scout-profile", "legacyId": "delegate-to", "group": "scout", "label": "Profile", "choices": "all-profiles", "default": "" },
+    { "id": "scout-model", "legacyId": "delegate-model", "group": "scout", "label": "Model", "choices": { "modelsOf": "scout-profile" }, "default": "" },
+    { "id": "scout-effort", "group": "scout", "label": "Effort", "choices": { "effortsOf": "scout-profile", "modelOf": "scout-model" }, "default": "" },
+    { "id": "advisor-profile", "group": "advisor", "label": "Profile", "choices": "all-profiles", "default": "" },
+    { "id": "advisor-model", "group": "advisor", "label": "Model", "choices": { "modelsOf": "advisor-profile" }, "default": "" },
+    { "id": "advisor-effort", "group": "advisor", "label": "Effort", "choices": { "effortsOf": "advisor-profile", "modelOf": "advisor-model" }, "default": "" },
+    { "id": "reviewer-profile", "group": "reviewer", "label": "Profile", "choices": "all-profiles", "default": "" },
+    { "id": "reviewer-model", "group": "reviewer", "label": "Model", "choices": { "modelsOf": "reviewer-profile" }, "default": "" },
+    { "id": "reviewer-effort", "group": "reviewer", "label": "Effort", "choices": { "effortsOf": "reviewer-profile", "modelOf": "reviewer-model" }, "default": "" }
   ]
 }
